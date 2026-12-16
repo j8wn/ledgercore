@@ -105,14 +105,14 @@ code { font: inherit; font-weight: 600; overflow-wrap: anywhere; }
   padding-inline: clamp(1rem, 4vw, 4rem);
 }
 
-.brand-line, .page-header, .section-head, .tools, .inline {
+.brand-line, .page-header, .section-head, .sheet-heading, .tools, .inline {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: .75rem;
 }
 
-.brand-line, .page-header, .section-head { justify-content: space-between; }
+.brand-line, .page-header, .section-head, .sheet-heading { justify-content: space-between; }
 .brand-line { align-items: baseline; padding: 1rem 0 .75rem; }
 .wordmark { font-size: clamp(2.15rem, 4vw, 3.25rem); letter-spacing: -.035em; line-height: 1; }
 .environment { color: var(--muted); font-size: var(--text-sm); }
@@ -142,9 +142,51 @@ code { font: inherit; font-weight: 600; overflow-wrap: anywhere; }
 .refresh { min-width: 7rem; }
 
 .panel { border-top: 1px solid var(--line); padding-block: 1rem; margin-bottom: 1rem; }
-.cards { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 1.25rem; }
-.card h2 { color: var(--muted); font-size: var(--text-sm); }
-.card strong { font: 400 2.25rem/1.2 var(--display); font-variant-numeric: tabular-nums; }
+.operations-sheet { border-top: 2px solid var(--ink); }
+.sheet-heading { padding-block: .875rem; }
+.report-link { font-size: var(--text-sm); font-weight: 500; }
+
+.metric-band {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0,1fr));
+  border-block: 1px solid var(--line);
+  margin: 0;
+}
+
+.metric-band > div {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  align-content: start;
+  gap: .375rem;
+  padding: 1rem clamp(.75rem, 2vw, 1.5rem);
+  border-right: 1px solid var(--line);
+}
+
+.metric-band > div:first-child { background: color-mix(in srgb, var(--accent) 8%, var(--paper)); }
+.metric-band > div:last-child { border-right: 0; }
+.metric-band dt, .kafka-totals dt { color: var(--muted); font-size: var(--text-sm); }
+.metric-band dd { margin: 0; font: 400 2.75rem/1 var(--display); font-variant-numeric: tabular-nums; }
+
+.operations-detail {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  border-bottom: 1px solid var(--line);
+}
+
+.operations-detail > section { min-width: 0; padding: 1.25rem 1.5rem 1.25rem 0; }
+.operations-detail > section + section {
+  border-left: 1px solid var(--line);
+  padding: 1.25rem 0 1.25rem 1.5rem;
+}
+.operations-detail th:last-child, .operations-detail td:last-child { text-align: right; padding-right: 0; }
+.kafka-totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1.5rem;
+  margin: .875rem 0 0;
+}
+.kafka-totals > div { display: flex; align-items: baseline; gap: .5rem; }
+.kafka-totals dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: 600; }
 .section-head { margin-bottom: .625rem; }
 .scroll { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; text-align: left; }
@@ -179,7 +221,12 @@ td { font-size: var(--text-sm); }
 @media (max-width: 42rem) {
   .access-body { grid-template-columns: 1fr; }
   .connect { padding: 1.25rem 0 0; border-top: 1px solid var(--line); border-left: 0; }
-  .cards { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .metric-band { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .metric-band > div:nth-child(2) { border-right: 0; }
+  .metric-band > div:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+  .operations-detail { grid-template-columns: 1fr; }
+  .operations-detail > section, .operations-detail > section + section { padding: 1rem 0; border-left: 0; }
+  .operations-detail > section + section { border-top: 1px solid var(--line); }
   .page-header { align-items: start; }
 }
 

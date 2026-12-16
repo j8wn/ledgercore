@@ -47,6 +47,61 @@ function Table({ columns, rows, render }: { columns: [string, string][]; rows: R
     </tr>)}</tbody></table></div>;
 }
 
+function OperationsOverview({ overview, pending, performance }: {
+  overview?: Overview;
+  pending?: number;
+  performance: Record<string, number>;
+}) {
+  const services = overview?.services ?? [];
+  const ready = services.filter(service => service.status === "UP").length;
+  const lag = overview?.kafka.consumerLag;
+  const totalLag = lag && Object.values(lag).reduce((total, value) => total + value, 0);
+  const metrics = [
+    { label: "Pending transfers", value: pending?.toLocaleString() },
+    { label: "Completed per second", value: performance.completedPerSecond?.toFixed(2) },
+    { label: "P99 completion (ms)", value: performance.p99Millis?.toFixed(1) },
+    { label: "Ledger posting success", value: performance.successPercent === undefined
+      ? undefined : performance.successPercent.toFixed(1) + "%" },
+  ];
+
+  return <div className="operations-sheet">
+    <section aria-labelledby="processing-heading">
+      <div className="sheet-heading">
+        <h2 id="processing-heading">Transfer processing</h2>
+        <a className="report-link" href="http://localhost:3000/d/ledgercore/ledgercore-operations">Open Grafana</a>
+      </div>
+      <dl className="metric-band">
+        {metrics.map(({ label, value }) => <div key={label}>
+          <dt>{label}</dt>
+          <dd>{value ?? "—"}</dd>
+        </div>)}
+      </dl>
+    </section>
+    <div className="operations-detail">
+      <section aria-labelledby="readiness-heading">
+        <div className="section-head">
+          <h2 id="readiness-heading">Service readiness</h2>
+          {services.length > 0 && <small>{ready} of {services.length} ready</small>}
+        </div>
+        <Table columns={[["service","Service"],["status","Status"]]} rows={services}
+          render={(key,row) => key === "status" ? <Badge value={row[key]} /> : row[key]} />
+      </section>
+      <section aria-labelledby="kafka-heading">
+        <div className="section-head">
+          <h2 id="kafka-heading">Kafka consumer groups</h2>
+          <Badge value={overview?.kafka.status ?? "UNKNOWN"} />
+        </div>
+        <Table columns={[["group","Group"],["lag","Offset lag"]]} rows={Object.entries(lag ?? {})
+          .map(([group,value]) => ({group,lag:value.toLocaleString()}))} />
+        <dl className="kafka-totals">
+          <div><dt>Total lag</dt><dd>{totalLag?.toLocaleString() ?? "—"}</dd></div>
+          <div><dt>Retained dead letters</dt><dd>{overview?.kafka.deadLetterRetained?.toLocaleString() ?? "—"}</dd></div>
+        </dl>
+      </section>
+    </div>
+  </div>;
+}
+
 function App() {
   const [token, setToken] = useState("");
   const [input, setInput] = useState("");
@@ -139,8 +194,6 @@ function App() {
     } catch (failure) { setError((failure as Error).message); }
   }
 
-  const lag = overview?.kafka.consumerLag;
-  const totalLag = lag ? Object.values(lag).reduce((sum,value) => sum + value,0) : undefined;
   if (!token) return <main className="access">
     <div className="access-header">
       <span>Operations console</span>
@@ -180,28 +233,7 @@ function App() {
       <>
         {error && <p className="alert" role="alert">{error}</p>}
         {notice && <p className="notice" role="status">{notice}</p>}
-        {tab === "Overview" && <>
-          <section className="cards" aria-label="System metrics">
-            {[[ "Pending transfers", pending ], [ "Kafka consumer lag", totalLag ],
-              [ "Active services", overview?.services.filter(service => service.status === "UP").length ],
-              [ "Retained dead letters", overview?.kafka.deadLetterRetained ],
-              [ "Completed transfers/s", performance.completedPerSecond?.toFixed(2) ],
-              [ "Completion P99 (ms)", performance.p99Millis?.toFixed(1) ],
-              [ "Ledger posting success", performance.successPercent === undefined ? undefined : performance.successPercent.toFixed(1) + "%" ]
-             ].map(([label,value]) =>
-              <article className="panel card" key={label}><h2>{label}</h2><strong>{value ?? "—"}</strong></article>)}
-          </section>
-          <section className="panel"><div className="section-head"><h2>Service readiness</h2>
-            <a className="button" href="http://localhost:3000/d/ledgercore/ledgercore-operations">Open Grafana</a></div>
-            <Table columns={[["service","Service"],["status","Status"]]} rows={overview?.services ?? []}
-              render={(key,row) => key === "status" ? <Badge value={row[key]} /> : row[key]} />
-          </section>
-          <section className="panel"><div className="section-head"><h2>Kafka consumer groups</h2>
-            <Badge value={overview?.kafka.status ?? "UNKNOWN"} /></div>
-            <Table columns={[["group","Group"],["lag","Offset lag"]]} rows={Object.entries(lag ?? {})
-              .map(([group,value]) => ({group,lag:value}))} />
-          </section>
-        </>}
+        {tab === "Overview" && <OperationsOverview overview={overview} pending={pending} performance={performance} />}
         {tab === "Transactions" && <section className="panel">
           <div className="section-head"><h2>Transaction explorer</h2>
             <label>Status <select value={state} onChange={event => { setState(event.target.value); setOffset(0); }}>
