@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { createRoot } from "react-dom/client";
 import "@fontsource/instrument-serif/latin-400.css";
@@ -57,20 +57,26 @@ function Badge({ value }: { value: Cell }) {
   return <span className={"badge " + severity}>{label.replaceAll("_", " ")}</span>;
 }
 
-function Table({ columns, rows, render, stack = false }: { columns: [string, string][]; rows: Row[];
-  render?: (key: string, row: Row) => React.ReactNode; stack?: boolean }) {
+function Table({ columns, rows, render, detail, stack = false }: { columns: [string, string][]; rows: Row[];
+  render?: (key: string, row: Row) => React.ReactNode; detail?: (row: Row) => React.ReactNode; stack?: boolean }) {
   if (rows.length === 0) return <p className="empty">No records in this view.</p>;
   return <div className={stack ? "table-stack" : "scroll"}><table role="table">
     <thead role="rowgroup"><tr role="row">{columns.map(([key,label]) =>
       <th key={key} role="columnheader" scope="col">{label}</th>)}</tr></thead>
-    <tbody role="rowgroup">{rows.map((row, index) => <tr role="row" key={String(row.event_id ?? row.transaction_id ?? row.id) + ":" + index}>
+    <tbody role="rowgroup">{rows.map((row, index) => {
+      const expanded = detail?.(row);
+      return <Fragment key={String(row.event_id ?? row.transaction_id ?? row.id) + ":" + index}>
+        <tr role="row">
       {columns.map(([key, label]) => <td key={key} role="cell">
         {stack && <span className="cell-label" aria-hidden="true">{label}</span>}
         <div className={["id","transaction_id","account_id","reversal_of"].includes(key) ? "cell-value identifier" : "cell-value"}>
           {render ? render(key,row) : row[key] ?? "—"}
         </div>
       </td>)}
-    </tr>)}</tbody></table></div>;
+        </tr>
+        {expanded && <tr role="row" className="record-detail"><td role="cell" colSpan={columns.length}>{expanded}</td></tr>}
+      </Fragment>;
+    })}</tbody></table></div>;
 }
 
 function OperationsOverview({ overview, pending, performance }: {
@@ -176,7 +182,7 @@ function App() {
   const [performance, setPerformance] = useState<Record<string, number>>({});
   const [report, setReport] = useState<Row>();
   const [rows, setRows] = useState<Row[]>([]);
-  const [events, setEvents] = useState<Row[]>([]);
+  const [history, setHistory] = useState<{ id: string; events: Row[] } | { id: string; error: string }>();
   const [selected, setSelected] = useState("");
   const [state, setState] = useState("");
   const [offset, setOffset] = useState(0);
@@ -223,11 +229,11 @@ function App() {
 
   useEffect(() => {
     let ignore = false;
-    setEvents([]);
+    setHistory(undefined);
     if (selected && token) {
-      request<Row[]>(token,"/audit/transactions/" + selected)
-        .then(result => { if (!ignore) setEvents(result); })
-        .catch(failure => { if (!ignore) setError((failure as Error).message); });
+      request<Row[]>(token,"/audit/transactions/" + encodeURIComponent(selected))
+        .then(events => { if (!ignore) setHistory({ id: selected, events }); })
+        .catch(failure => { if (!ignore) setHistory({ id: selected, error: (failure as Error).message }); });
     }
     return () => { ignore = true; };
   }, [token, selected, refresh]);
@@ -277,7 +283,7 @@ function App() {
     </div>
   </main>;
 
-  const selectedMovement = movementFrom(rows.find(row => row.id === selected));
+  const selectedHistory = history?.id === selected ? history : undefined;
   return <div className="shell">
     <header className="masthead">
       <div className="brand-line">
@@ -302,7 +308,9 @@ function App() {
         {tab === "Overview" && <OperationsOverview overview={overview} pending={pending} performance={performance} />}
         {tab === "Transactions" && <section className="panel">
           <div className="section-head"><h2>Transaction explorer</h2>
-            <label className="filter">Status <select value={state} onChange={event => { setState(event.target.value); setOffset(0); }}>
+            <label className="filter">Status <select value={state} onChange={event => {
+              setState(event.target.value); setOffset(0); setSelected("");
+            }}>
               {["","RISK_PENDING","REVIEW_REQUIRED","PROCESSING","COMPLETED","REJECTED","FAILED","REVERSED"].map(option =>
                 <option key={option} value={option}>{option.replaceAll("_"," ") || "All"}</option>)}</select></label>
           </div>
@@ -313,7 +321,8 @@ function App() {
               if (key === "id") {
                 const id = String(row.id);
                 return <button className="text-button identifier" aria-label={"Lifecycle for " + id}
-                  aria-expanded={selected === id} onClick={() => setSelected(selected === id ? "" : id)}>
+                  aria-expanded={selected === id} aria-controls={selected === id ? "transaction-lifecycle" : undefined}
+                  onClick={() => setSelected(selected === id ? "" : id)}>
                   <Reference value={id} />
                 </button>;
               }
@@ -326,18 +335,26 @@ function App() {
                   </small></>;
               }
               return "—";
+            }} detail={row => {
+              if (row.id !== selected) return;
+              const movement = movementFrom(row);
+              return <section className="subsection" id="transaction-lifecycle" aria-labelledby="lifecycle-heading">
+                <h3 id="lifecycle-heading">Lifecycle</h3><small className="identifier">{selected}</small>
+                {movement && <dl className="movement-accounts">
+                  <div><dt>From</dt><dd className="identifier">{movement.from ?? "Cash"}</dd></div>
+                  <div><dt>To</dt><dd className="identifier">{movement.to ?? "Cash"}</dd></div>
+                </dl>}
+                {!selectedHistory && <p className="empty" role="status">Loading lifecycle…</p>}
+                {selectedHistory && ("error" in selectedHistory
+                  ? <p className="alert" role="alert">{selectedHistory.error}</p>
+                  : selectedHistory.events.length > 0
+                    ? <ol className="lifecycle">{selectedHistory.events.map(event => <li key={String(event.event_id)}>
+                      <Badge value={event.state} />
+                      <time dateTime={String(event.emitted_at)}>{localTime(event.emitted_at)}</time>
+                    </li>)}</ol>
+                    : <p className="empty">No lifecycle events recorded.</p>)}
+              </section>;
             }} />}
-          {selected && <section className="subsection" aria-labelledby="lifecycle-heading">
-            <h3 id="lifecycle-heading">Lifecycle</h3><small className="identifier">{selected}</small>
-            {selectedMovement && <dl className="movement-accounts">
-              <div><dt>From</dt><dd className="identifier">{selectedMovement.from ?? "Cash"}</dd></div>
-              <div><dt>To</dt><dd className="identifier">{selectedMovement.to ?? "Cash"}</dd></div>
-            </dl>}
-            {events.length > 0 ? <ol className="lifecycle">{events.map(event => <li key={String(event.event_id)}>
-              <Badge value={event.state} />
-              <time dateTime={String(event.emitted_at)}>{localTime(event.emitted_at)}</time>
-            </li>)}</ol> : <p className="empty">No lifecycle events recorded.</p>}
-          </section>}
         </section>}
         {tab === "Ledger" && <>
           <section className="panel"><div className="section-head"><h2>Posted journals</h2></div>
@@ -363,9 +380,9 @@ function App() {
         </section>}
         {tab === "Reconciliation" && report && <ReconciliationReport report={report} />}
         {["Transactions","Ledger","Fraud"].includes(tab) && settled && <footer className="tools">
-          <button disabled={offset === 0 || busy} onClick={() => setOffset(Math.max(0,offset-25))}>Previous</button>
+          <button disabled={offset === 0 || busy} onClick={() => { setOffset(offset-25); setSelected(""); }}>Previous</button>
           <button disabled={(tab === "Ledger" ? new Set(rows.map(row => row.id)).size : rows.length) < 25 || busy}
-            onClick={() => setOffset(offset+25)}>Next</button>
+            onClick={() => { setOffset(offset+25); setSelected(""); }}>Next</button>
         </footer>}
       </>
     </main>

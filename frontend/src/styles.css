@@ -250,7 +250,7 @@ td { font-size: var(--text-sm); }
   text-underline-offset: .2em;
 }
 
-.subsection { padding-top: 1rem; border-top: 1px solid var(--line); margin-top: 1.5rem; }
+.subsection { max-width: 52rem; padding: .5rem .75rem; border-left: 2px solid var(--accent); }
 .movement-accounts { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; margin-block: .625rem; }
 .movement-accounts > div { min-width: 0; }
 .movement-accounts dt { color: var(--muted); font-size: var(--text-xs); font-weight: 600; }
@@ -306,6 +306,7 @@ td { font-size: var(--text-sm); }
     padding: .25rem 0;
     border: 0;
   }
+  .table-stack .record-detail td { display: block; }
   .cell-label { display: block; color: var(--muted); font-size: var(--text-xs); font-weight: 600; }
   .cell-value { min-width: 0; overflow-wrap: anywhere; }
   .inline label { flex-basis: 100%; }
