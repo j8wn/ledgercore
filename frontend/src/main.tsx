@@ -9,6 +9,7 @@ import "./styles.css";
 
 type Cell = string | number | boolean | null;
 type Row = Record<string, Cell>;
+type Movement = { from?: string | null; to?: string | null; amountMinor: number; currency: string };
 type Overview = { services: { service: string; status: string }[]; kafka: {
   status: string; observedAt?: string; consumerLag?: Record<string, number>; deadLetterRetained?: number;
 } };
@@ -31,6 +32,24 @@ function localTime(value: Cell) {
   return Number.isNaN(date.valueOf()) ? "—" : date.toLocaleString();
 }
 
+function movementFrom(row?: Row): Movement | undefined {
+  if (typeof row?.request_body !== "string") return;
+  try {
+    const movement = JSON.parse(row.request_body) as Movement | null;
+    if (movement && Number.isFinite(movement.amountMinor) && /^[A-Z]{3}$/.test(movement.currency)) return movement;
+  } catch {
+    return;
+  }
+}
+
+function Reference({ value }: { value: string }) {
+  return <span title={value}>
+    <span className="sr-only">{value}</span>
+    <span aria-hidden="true" className="id-full">{value}</span>
+    <span aria-hidden="true" className="id-short">{value.length <= 15 ? value : value.slice(0, 8) + "…" + value.slice(-4)}</span>
+  </span>;
+}
+
 function Badge({ value }: { value: Cell }) {
   const label = String(value ?? "UNKNOWN");
   const severity = ["UP", "COMPLETED", "POSTED", "APPROVE", "REVERSED"].includes(label) ? "good"
@@ -38,12 +57,19 @@ function Badge({ value }: { value: Cell }) {
   return <span className={"badge " + severity}>{label.replaceAll("_", " ")}</span>;
 }
 
-function Table({ columns, rows, render }: { columns: [string, string][]; rows: Row[];
-  render?: (key: string, row: Row) => React.ReactNode }) {
+function Table({ columns, rows, render, stack = false }: { columns: [string, string][]; rows: Row[];
+  render?: (key: string, row: Row) => React.ReactNode; stack?: boolean }) {
   if (rows.length === 0) return <p className="empty">No records in this view.</p>;
-  return <div className="scroll"><table><thead><tr>{columns.map(([key,label]) => <th key={key}>{label}</th>)}</tr></thead>
-    <tbody>{rows.map((row, index) => <tr key={String(row.event_id ?? row.transaction_id ?? row.id) + ":" + index}>
-      {columns.map(([key]) => <td key={key}>{render ? render(key,row) : row[key] ?? "—"}</td>)}
+  return <div className={stack ? "table-stack" : "scroll"}><table role="table">
+    <thead role="rowgroup"><tr role="row">{columns.map(([key,label]) =>
+      <th key={key} role="columnheader" scope="col">{label}</th>)}</tr></thead>
+    <tbody role="rowgroup">{rows.map((row, index) => <tr role="row" key={String(row.event_id ?? row.transaction_id ?? row.id) + ":" + index}>
+      {columns.map(([key, label]) => <td key={key} role="cell">
+        {stack && <span className="cell-label" aria-hidden="true">{label}</span>}
+        <div className={["id","transaction_id","account_id","reversal_of"].includes(key) ? "cell-value identifier" : "cell-value"}>
+          {render ? render(key,row) : row[key] ?? "—"}
+        </div>
+      </td>)}
     </tr>)}</tbody></table></div>;
 }
 
@@ -212,6 +238,7 @@ function App() {
     </div>
   </main>;
 
+  const selectedMovement = movementFrom(rows.find(row => row.id === selected));
   return <div className="shell">
     <header className="masthead">
       <div className="brand-line">
@@ -236,39 +263,58 @@ function App() {
         {tab === "Overview" && <OperationsOverview overview={overview} pending={pending} performance={performance} />}
         {tab === "Transactions" && <section className="panel">
           <div className="section-head"><h2>Transaction explorer</h2>
-            <label>Status <select value={state} onChange={event => { setState(event.target.value); setOffset(0); }}>
+            <label className="filter">Status <select value={state} onChange={event => { setState(event.target.value); setOffset(0); }}>
               {["","RISK_PENDING","REVIEW_REQUIRED","PROCESSING","COMPLETED","REJECTED","FAILED","REVERSED"].map(option =>
                 <option key={option} value={option}>{option.replaceAll("_"," ") || "All"}</option>)}</select></label>
           </div>
           {settled && <Table columns={[["id","Transaction ID"],["request_body","Movement"],["state","Status"],["created_at","Submitted"]]}
-            rows={rows} render={(key,row) => {
+            rows={rows} stack render={(key,row) => {
               if (key === "state") return <Badge value={row[key]} />;
               if (key === "created_at") return localTime(row[key]);
-              if (key === "id") return <button className="text-button mono" onClick={() => setSelected(String(row.id))}>{row.id}</button>;
-              try { const movement = JSON.parse(String(row.request_body));
+              if (key === "id") {
+                const id = String(row.id);
+                return <button className="text-button identifier" aria-label={"Lifecycle for " + id}
+                  aria-expanded={selected === id} onClick={() => setSelected(selected === id ? "" : id)}>
+                  <Reference value={id} />
+                </button>;
+              }
+              const movement = movementFrom(row);
+              if (movement) {
                 return <><strong>{new Intl.NumberFormat(undefined,{style:"currency",currency:movement.currency})
-                  .format(movement.amountMinor / 100)}</strong><small className="mono">{movement.from ?? "Cash"} → {movement.to ?? "Cash"}</small></>;
-              } catch { return "—"; }
+                  .format(movement.amountMinor / 100)}</strong><small className="movement-path">
+                    <Reference value={movement.from ?? "Cash"} /><span aria-hidden="true">→</span>
+                    <span className="sr-only">to</span><Reference value={movement.to ?? "Cash"} />
+                  </small></>;
+              }
+              return "—";
             }} />}
-          {selected && <div className="subsection"><h3>Lifecycle <small className="mono">{selected}</small></h3>
-            <Table columns={[["state","State"],["emitted_at","Time"]]} rows={events}
-              render={(key,row) => key === "state" ? <Badge value={row[key]} /> : localTime(row[key])} /></div>}
+          {selected && <section className="subsection" aria-labelledby="lifecycle-heading">
+            <h3 id="lifecycle-heading">Lifecycle</h3><small className="identifier">{selected}</small>
+            {selectedMovement && <dl className="movement-accounts">
+              <div><dt>From</dt><dd className="identifier">{selectedMovement.from ?? "Cash"}</dd></div>
+              <div><dt>To</dt><dd className="identifier">{selectedMovement.to ?? "Cash"}</dd></div>
+            </dl>}
+            {events.length > 0 ? <ol className="lifecycle">{events.map(event => <li key={String(event.event_id)}>
+              <Badge value={event.state} />
+              <time dateTime={String(event.emitted_at)}>{localTime(event.emitted_at)}</time>
+            </li>)}</ol> : <p className="empty">No lifecycle events recorded.</p>}
+          </section>}
         </section>}
         {tab === "Ledger" && <>
           <section className="panel"><div className="section-head"><h2>Posted journals</h2></div>
             {settled && <Table columns={[["id","Journal"],["kind","Type"],["account_id","Account"],
-              ["side","Side"],["amount","Minor units"],["reversal_of","Reverses"]]} rows={rows} />}
+              ["side","Side"],["amount","Minor units"],["reversal_of","Reverses"]]} rows={rows} stack />}
           </section>
           <section className="panel"><h2>Account lookup</h2><form className="inline" onSubmit={findAccount}>
             <label htmlFor="account">Account ID</label><input id="account" value={accountId} required
               onChange={event => setAccountId(event.target.value)} /><button>Look up</button></form>
             {account && <Table columns={[["id","Account"],["owner_id","Owner"],["classification","Class"],
-              ["currency","Currency"],["balance_minor","Balance in minor units"]]} rows={[account]} />}
+              ["currency","Currency"],["balance_minor","Balance in minor units"]]} rows={[account]} stack />}
           </section>
         </>}
         {tab === "Fraud" && <section className="panel"><div className="section-head"><h2>Flagged transactions</h2></div>
           {settled && <Table columns={[["transaction_id","Transaction"],["risk_score","Risk score"],["reasons","Rules"],
-            ["decision","Disposition"],["actions","Review"]]} rows={rows} render={(key,row) => {
+            ["decision","Disposition"],["actions","Review"]]} rows={rows} stack render={(key,row) => {
               if (key === "decision") return <Badge value={row[key]} />;
               if (key === "actions") return row.decision === "REVIEW" ? <div className="tools">
                 {["APPROVE","REJECT"].map(decision => <button key={decision} onClick={() => void review(String(row.transaction_id),decision)}>
