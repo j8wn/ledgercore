@@ -6,7 +6,10 @@
     <version>3.5.16</version><relativePath/>
   </parent>
   <groupId>io.ledgercore</groupId><artifactId>ledgercore</artifactId><version>0.1.0</version>
-  <properties><java.version>21</java.version></properties>
+  <properties>
+    <java.version>21</java.version>
+    <postgresql.version>42.7.15</postgresql.version>
+  </properties>
   <dependencies>
     <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-web</artifactId></dependency>
     <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-jdbc</artifactId></dependency>

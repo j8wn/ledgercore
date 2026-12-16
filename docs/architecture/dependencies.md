@@ -1,7 +1,7 @@
 # Dependency compatibility
 
 - Spring Boot 3.5.16 manages Spring Security, Spring Kafka, PostgreSQL JDBC, Flyway PostgreSQL, Lettuce, Micrometer, OpenTelemetry, JUnit Jupiter and Testcontainers as one dependency set. Java 21 is in its supported range. [System requirements](https://docs.spring.io/spring-boot/3.5/system-requirements.html) · [Managed coordinates](https://docs.spring.io/spring-boot/3.5/appendix/dependency-versions/coordinates.html)
-- PostgreSQL 17 is supported by the Flyway PostgreSQL module. [Flyway PostgreSQL](https://documentation.red-gate.com/flyway/reference/database-driver-reference/postgresql-database)
+- PostgreSQL 17 is supported by the Flyway PostgreSQL module. The project overrides Spring Boot’s PostgreSQL JDBC version with pgJDBC 42.7.15 to include upstream security fixes. [Flyway PostgreSQL](https://documentation.red-gate.com/flyway/reference/database-driver-reference/postgresql-database) · [pgJDBC release](https://github.com/pgjdbc/pgjdbc/releases/tag/REL42.7.15)
 - The local broker uses the official Kafka 3.9.2 KRaft image. The Boot-managed Spring Kafka client uses the Kafka 3.x protocol family. [Kafka downloads](https://kafka.apache.org/downloads/) · [Kafka compatibility](https://kafka.apache.org/41/getting-started/compatibility/)
 - Redis 7.4 uses the standard RESP commands INCR, EXPIRE and EVAL via Boot-managed Lettuce. [Redis EVAL](https://redis.io/docs/latest/commands/eval/)
 - The frontend uses React 19, TypeScript 5.9 and Vite 7.3 on Node 22.12 or newer within Node 22. [React versions](https://react.dev/versions) · [TypeScript 5.9](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-5-9.html) · [Vite 7 requirements](https://v7.vite.dev/guide/migration)
