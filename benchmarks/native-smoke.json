@@ -1,0 +1,37 @@
+{
+  "startedUtc" : "2026-12-09T08:42:24.269744Z",
+  "method" : "Fixed native integration cohort, measured through workflow completion",
+  "offered" : 48,
+  "http202" : 48,
+  "completed" : 48,
+  "parallelClients" : 12,
+  "accounts" : 8,
+  "amountMinor" : 1,
+  "admissionSeconds" : 0.7232265,
+  "drainedSeconds" : 3.3810884,
+  "admittedPerSecond" : 66.36924946749048,
+  "completedPerSecondIncludingDrain" : 14.196611954895944,
+  "latency" : {
+    "p50_ms" : 2427.2070000000003,
+    "p95_ms" : 2630.0003500000003,
+    "p99_ms" : 2643.06574
+  },
+  "reconciliation" : {
+    "accounts_checked" : 11,
+    "discrepancies" : 0,
+    "customer_minor" : "81000",
+    "cash_minor" : "81000"
+  },
+  "environment" : {
+    "postgres" : "17.7",
+    "java" : "21.0.13.1",
+    "os" : "Windows 11",
+    "redis" : "unavailable",
+    "kafka" : "3.9.2",
+    "dbPoolPerRole" : 4,
+    "kafkaConsumersPerRole" : 1,
+    "processors" : 22,
+    "version" : "10.0",
+    "kafkaPartitions" : 2
+  }
+}

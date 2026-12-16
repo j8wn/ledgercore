@@ -1,0 +1,7 @@
+.env
+target
+.git
+frontend/node_modules
+frontend/dist
+infrastructure/prometheus/token
+benchmarks/runs

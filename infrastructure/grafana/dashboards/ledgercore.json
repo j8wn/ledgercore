@@ -1,0 +1,283 @@
+{
+  "uid": "ledgercore",
+  "title": "LedgerCore Operations",
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "editable": false,
+  "refresh": "10s",
+  "time": {
+    "from": "now-30m",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Request admission and completed transfers",
+      "datasource": {
+        "uid": "ledgercore-prometheus",
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "expr": "sum(rate(http_server_requests_seconds_count{instance=\"gateway:8080\",uri=\"/api/v1/**\",method=\"POST\"}[2m]))",
+          "legendFormat": "Gateway POST/s",
+          "refId": "A"
+        },
+        {
+          "expr": "sum(rate(ledgercore_transaction_accepted_total[2m]))",
+          "legendFormat": "Unique admitted/s",
+          "refId": "B"
+        },
+        {
+          "expr": "sum(rate(ledgercore_completion_seconds_count[2m]))",
+          "legendFormat": "Completed/s",
+          "refId": "C"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Completion p50, p95 and p99",
+      "datasource": {
+        "uid": "ledgercore-prometheus",
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.5,sum by(le) (rate(ledgercore_completion_seconds_bucket[2m])))",
+          "legendFormat": "p50",
+          "refId": "A"
+        },
+        {
+          "expr": "histogram_quantile(0.95,sum by(le) (rate(ledgercore_completion_seconds_bucket[2m])))",
+          "legendFormat": "p95",
+          "refId": "B"
+        },
+        {
+          "expr": "histogram_quantile(0.99,sum by(le) (rate(ledgercore_completion_seconds_bucket[2m])))",
+          "legendFormat": "p99",
+          "refId": "C"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Kafka consumer lag and dead letters",
+      "datasource": {
+        "uid": "ledgercore-prometheus",
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "expr": "ledgercore_kafka_lag",
+          "legendFormat": "{{consumer}} lag",
+          "refId": "A"
+        },
+        {
+          "expr": "ledgercore_kafka_dead_retained",
+          "legendFormat": "Dead letters retained",
+          "refId": "B"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Ledger decisions and duplicate deliveries",
+      "datasource": {
+        "uid": "ledgercore-prometheus",
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "expr": "sum by(outcome) (rate(ledgercore_ledger_result_total[2m]))",
+          "legendFormat": "{{outcome}}",
+          "refId": "A"
+        },
+        {
+          "expr": "sum(rate(ledgercore_event_duplicate_total[2m]))",
+          "legendFormat": "Deduplicated/s",
+          "refId": "B"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "PostgreSQL connection pool",
+      "datasource": {
+        "uid": "ledgercore-prometheus",
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "expr": "hikaricp_connections_active",
+          "legendFormat": "{{instance}} active",
+          "refId": "A"
+        },
+        {
+          "expr": "hikaricp_connections_pending",
+          "legendFormat": "{{instance}} pending",
+          "refId": "B"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "CPU and heap",
+      "datasource": {
+        "uid": "ledgercore-prometheus",
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "expr": "process_cpu_usage",
+          "legendFormat": "{{instance}} CPU",
+          "refId": "A"
+        },
+        {
+          "expr": "sum by(instance) (jvm_memory_used_bytes{area=\"heap\"})",
+          "legendFormat": "{{instance}} heap",
+          "refId": "B"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Redis degradation and relay retry",
+      "datasource": {
+        "uid": "ledgercore-prometheus",
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "expr": "sum(rate(ledgercore_rate_limit_degraded_total[2m]))",
+          "legendFormat": "Redis bypass/s",
+          "refId": "A"
+        },
+        {
+          "expr": "sum by(instance) (rate(ledgercore_outbox_retry_total[2m]))",
+          "legendFormat": "{{instance}} relay retries/s",
+          "refId": "B"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Fraud evaluation p95",
+      "datasource": {
+        "uid": "ledgercore-prometheus",
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95,sum by(le) (rate(ledgercore_fraud_duration_seconds_bucket[2m])))",
+          "legendFormat": "Fraud p95",
+          "refId": "A"
+        }
+      ]
+    }
+  ]
+}

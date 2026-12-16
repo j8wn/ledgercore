@@ -1,0 +1,25 @@
+groups:
+  - name: ledgercore
+    rules:
+      - alert: LedgerReconciliationDiscrepancy
+        expr: ledgercore_ledger_reconciliation_discrepancies > 0
+        labels: {severity: critical}
+        annotations:
+          summary: Latest reconciliation found a balance discrepancy.
+      - alert: LedgerCoreBrokerUnavailable
+        expr: ledgercore_kafka_available == 0
+        for: 1m
+        labels: {severity: warning}
+        annotations:
+          summary: Monitoring cannot sample Kafka offsets.
+      - alert: LedgerCoreNewDeadLetters
+        expr: delta(ledgercore_kafka_dead_retained[5m]) > 0 and ledgercore_kafka_dead_retained >= 0
+        labels: {severity: warning}
+        annotations:
+          summary: The retained dead-letter count increased.
+      - alert: LedgerCoreBacklog
+        expr: ledgercore_transaction_pending > 1000
+        for: 2m
+        labels: {severity: warning}
+        annotations:
+          summary: Durable workflow backlog exceeds 1,000 transactions.

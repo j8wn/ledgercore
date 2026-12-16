@@ -1,0 +1,8 @@
+.env
+target/
+node_modules/
+dist/
+*.log
+benchmarks/runs/
+infrastructure/prometheus/token
+__pycache__/

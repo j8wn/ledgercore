@@ -1,0 +1,370 @@
+{
+  "host": {
+    "platform": "win32",
+    "cpu": "Intel(R) Core(TM) Ultra 7 155H",
+    "cores": 22,
+    "memoryBytes": 33945935872
+  },
+  "config": {
+    "partitions": 6,
+    "consumers": 2,
+    "pool": 6,
+    "outboxMs": 10,
+    "redis": "loopback RESP rate-limit fixture"
+  },
+  "trials": [
+    {
+      "name": "redis",
+      "planned": 1200,
+      "contention": "one debit account",
+      "statuses": {
+        "202": 1200
+      },
+      "failedRequests": 0,
+      "totalSeconds": 43.898,
+      "recoveryAndDrainSeconds": 32.052,
+      "peakPending": 1200,
+      "faults": [
+        {
+          "name": "Redis stop and restart",
+          "atSeconds": 1.462,
+          "restoredSeconds": 11.687,
+          "pendingAtStart": 69,
+          "detail": {
+            "rateLimitDegradedRequests": 714
+          },
+          "accounting": {
+            "mismatches": 0,
+            "negative_balance_count": 0,
+            "customer": "8000000",
+            "cash": "8000000"
+          }
+        }
+      ],
+      "timeline": [
+        {
+          "seconds": 0,
+          "admitted": 0,
+          "completed": 0,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "seconds": 0.991,
+          "admitted": 46,
+          "completed": 0,
+          "failed": 0,
+          "pending": 46
+        },
+        {
+          "seconds": 1.185,
+          "admitted": 69,
+          "completed": 0,
+          "failed": 0,
+          "pending": 69
+        },
+        {
+          "seconds": 2.164,
+          "admitted": 133,
+          "completed": 0,
+          "failed": 0,
+          "pending": 133
+        },
+        {
+          "seconds": 3.268,
+          "admitted": 201,
+          "completed": 0,
+          "failed": 0,
+          "pending": 201
+        },
+        {
+          "seconds": 4.335,
+          "admitted": 267,
+          "completed": 0,
+          "failed": 0,
+          "pending": 267
+        },
+        {
+          "seconds": 5.442,
+          "admitted": 346,
+          "completed": 0,
+          "failed": 0,
+          "pending": 346
+        },
+        {
+          "seconds": 6.516,
+          "admitted": 431,
+          "completed": 0,
+          "failed": 0,
+          "pending": 431
+        },
+        {
+          "seconds": 7.604,
+          "admitted": 510,
+          "completed": 0,
+          "failed": 0,
+          "pending": 510
+        },
+        {
+          "seconds": 8.699,
+          "admitted": 596,
+          "completed": 0,
+          "failed": 0,
+          "pending": 596
+        },
+        {
+          "seconds": 9.715,
+          "admitted": 692,
+          "completed": 0,
+          "failed": 0,
+          "pending": 692
+        },
+        {
+          "seconds": 10.728,
+          "admitted": 781,
+          "completed": 0,
+          "failed": 0,
+          "pending": 781
+        },
+        {
+          "seconds": 11.75,
+          "admitted": 871,
+          "completed": 0,
+          "failed": 0,
+          "pending": 871
+        },
+        {
+          "seconds": 12.806,
+          "admitted": 977,
+          "completed": 0,
+          "failed": 0,
+          "pending": 977
+        },
+        {
+          "seconds": 13.868,
+          "admitted": 1106,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1106
+        },
+        {
+          "seconds": 14.87,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 15.917,
+          "admitted": 1200,
+          "completed": 1,
+          "failed": 0,
+          "pending": 1199
+        },
+        {
+          "seconds": 16.913,
+          "admitted": 1200,
+          "completed": 1,
+          "failed": 0,
+          "pending": 1199
+        },
+        {
+          "seconds": 17.902,
+          "admitted": 1200,
+          "completed": 1,
+          "failed": 0,
+          "pending": 1199
+        },
+        {
+          "seconds": 18.899,
+          "admitted": 1200,
+          "completed": 1,
+          "failed": 0,
+          "pending": 1199
+        },
+        {
+          "seconds": 19.891,
+          "admitted": 1200,
+          "completed": 2,
+          "failed": 0,
+          "pending": 1198
+        },
+        {
+          "seconds": 20.873,
+          "admitted": 1200,
+          "completed": 2,
+          "failed": 0,
+          "pending": 1198
+        },
+        {
+          "seconds": 21.86,
+          "admitted": 1200,
+          "completed": 2,
+          "failed": 0,
+          "pending": 1198
+        },
+        {
+          "seconds": 22.845,
+          "admitted": 1200,
+          "completed": 2,
+          "failed": 0,
+          "pending": 1198
+        },
+        {
+          "seconds": 23.892,
+          "admitted": 1200,
+          "completed": 13,
+          "failed": 0,
+          "pending": 1187
+        },
+        {
+          "seconds": 24.922,
+          "admitted": 1200,
+          "completed": 34,
+          "failed": 0,
+          "pending": 1166
+        },
+        {
+          "seconds": 25.962,
+          "admitted": 1200,
+          "completed": 38,
+          "failed": 0,
+          "pending": 1162
+        },
+        {
+          "seconds": 26.968,
+          "admitted": 1200,
+          "completed": 46,
+          "failed": 0,
+          "pending": 1154
+        },
+        {
+          "seconds": 28.095,
+          "admitted": 1200,
+          "completed": 50,
+          "failed": 0,
+          "pending": 1150
+        },
+        {
+          "seconds": 29.174,
+          "admitted": 1200,
+          "completed": 56,
+          "failed": 0,
+          "pending": 1144
+        },
+        {
+          "seconds": 30.194,
+          "admitted": 1200,
+          "completed": 86,
+          "failed": 0,
+          "pending": 1114
+        },
+        {
+          "seconds": 31.205,
+          "admitted": 1200,
+          "completed": 111,
+          "failed": 0,
+          "pending": 1089
+        },
+        {
+          "seconds": 32.259,
+          "admitted": 1200,
+          "completed": 169,
+          "failed": 0,
+          "pending": 1031
+        },
+        {
+          "seconds": 33.286,
+          "admitted": 1200,
+          "completed": 217,
+          "failed": 0,
+          "pending": 983
+        },
+        {
+          "seconds": 34.293,
+          "admitted": 1200,
+          "completed": 248,
+          "failed": 0,
+          "pending": 952
+        },
+        {
+          "seconds": 35.287,
+          "admitted": 1200,
+          "completed": 275,
+          "failed": 0,
+          "pending": 925
+        },
+        {
+          "seconds": 36.275,
+          "admitted": 1200,
+          "completed": 334,
+          "failed": 0,
+          "pending": 866
+        },
+        {
+          "seconds": 37.3,
+          "admitted": 1200,
+          "completed": 404,
+          "failed": 0,
+          "pending": 796
+        },
+        {
+          "seconds": 38.318,
+          "admitted": 1200,
+          "completed": 508,
+          "failed": 0,
+          "pending": 692
+        },
+        {
+          "seconds": 39.32,
+          "admitted": 1200,
+          "completed": 524,
+          "failed": 0,
+          "pending": 676
+        },
+        {
+          "seconds": 40.316,
+          "admitted": 1200,
+          "completed": 694,
+          "failed": 0,
+          "pending": 506
+        },
+        {
+          "seconds": 41.306,
+          "admitted": 1200,
+          "completed": 899,
+          "failed": 0,
+          "pending": 301
+        },
+        {
+          "seconds": 42.417,
+          "admitted": 1200,
+          "completed": 1088,
+          "failed": 0,
+          "pending": 112
+        }
+      ],
+      "invariant": {
+        "ok": true,
+        "admitted": 1200,
+        "completed": 1200,
+        "failed": 0,
+        "pending": 0,
+        "journals": 1200,
+        "receipts": 1200,
+        "missing": 0,
+        "malformed": 0,
+        "extraJournals": 0,
+        "badBalances": 0,
+        "reconciliation": {
+          "accounts_checked": 9,
+          "mismatched_balances": 0,
+          "invalid_journals": 0,
+          "discrepancies": 0,
+          "customer_minor": "8000000",
+          "cash_minor": "8000000"
+        }
+      }
+    }
+  ]
+}

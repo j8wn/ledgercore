@@ -1,0 +1,1167 @@
+{
+  "host": {
+    "platform": "win32",
+    "cpu": "Intel(R) Core(TM) Ultra 7 155H",
+    "cores": 22,
+    "memoryBytes": 33945935872
+  },
+  "config": {
+    "partitions": 6,
+    "consumers": 2,
+    "pool": 6,
+    "outboxMs": 10,
+    "redis": "unavailable throughout"
+  },
+  "trials": [
+    {
+      "name": "process",
+      "planned": 1200,
+      "contention": "one debit account",
+      "statuses": {
+        "202": 1200
+      },
+      "failedRequests": 0,
+      "totalSeconds": 90.801,
+      "recoveryAndDrainSeconds": 36.312,
+      "peakPending": 1200,
+      "duplicateDeliveries": 30,
+      "faults": [
+        {
+          "name": "ledger consumer kill and restart",
+          "atSeconds": 1.369,
+          "restoredSeconds": 36.529,
+          "pendingAtStart": 48,
+          "accounting": {
+            "mismatches": 0,
+            "negative_balance_count": 0,
+            "customer": "8000000",
+            "cash": "8000000"
+          }
+        },
+        {
+          "name": "thirty signed event duplicates",
+          "atSeconds": 37.423,
+          "restoredSeconds": 39.162,
+          "pendingAtStart": 1200,
+          "detail": {
+            "copies": 30,
+            "eventId": "ae71dd6a-f701-4ef4-9a85-afad78f53b1c"
+          },
+          "accounting": {
+            "mismatches": 0,
+            "negative_balance_count": 0,
+            "customer": "8000000",
+            "cash": "8000000"
+          }
+        },
+        {
+          "name": "transaction service kill and restart",
+          "atSeconds": 39.453,
+          "restoredSeconds": 54.413,
+          "pendingAtStart": 1200,
+          "accounting": {
+            "mismatches": 0,
+            "negative_balance_count": 0,
+            "customer": "8000000",
+            "cash": "8000000"
+          }
+        }
+      ],
+      "timeline": [
+        {
+          "seconds": 0,
+          "admitted": 0,
+          "completed": 0,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "seconds": 1.019,
+          "admitted": 46,
+          "completed": 0,
+          "failed": 0,
+          "pending": 46
+        },
+        {
+          "seconds": 1.173,
+          "admitted": 48,
+          "completed": 0,
+          "failed": 0,
+          "pending": 48
+        },
+        {
+          "seconds": 2.233,
+          "admitted": 119,
+          "completed": 0,
+          "failed": 0,
+          "pending": 119
+        },
+        {
+          "seconds": 3.335,
+          "admitted": 219,
+          "completed": 0,
+          "failed": 0,
+          "pending": 219
+        },
+        {
+          "seconds": 4.463,
+          "admitted": 327,
+          "completed": 0,
+          "failed": 0,
+          "pending": 327
+        },
+        {
+          "seconds": 5.614,
+          "admitted": 405,
+          "completed": 0,
+          "failed": 0,
+          "pending": 405
+        },
+        {
+          "seconds": 6.635,
+          "admitted": 513,
+          "completed": 0,
+          "failed": 0,
+          "pending": 513
+        },
+        {
+          "seconds": 7.714,
+          "admitted": 607,
+          "completed": 0,
+          "failed": 0,
+          "pending": 607
+        },
+        {
+          "seconds": 8.804,
+          "admitted": 687,
+          "completed": 0,
+          "failed": 0,
+          "pending": 687
+        },
+        {
+          "seconds": 9.905,
+          "admitted": 749,
+          "completed": 0,
+          "failed": 0,
+          "pending": 749
+        },
+        {
+          "seconds": 11.082,
+          "admitted": 825,
+          "completed": 0,
+          "failed": 0,
+          "pending": 825
+        },
+        {
+          "seconds": 12.172,
+          "admitted": 947,
+          "completed": 0,
+          "failed": 0,
+          "pending": 947
+        },
+        {
+          "seconds": 13.246,
+          "admitted": 1081,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1081
+        },
+        {
+          "seconds": 14.299,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 15.306,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 16.336,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 17.373,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 18.47,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 19.618,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 20.85,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 22.087,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 23.551,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 25.018,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 26.228,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 27.456,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 28.587,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 29.646,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 30.721,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 31.782,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 32.797,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 33.869,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 34.874,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 35.883,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 36.868,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 37.319,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 37.858,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 38.854,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 39.361,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 39.863,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 40.839,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 41.802,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 42.777,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 43.768,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 44.772,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 45.786,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 46.784,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 47.792,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 48.797,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 49.806,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 50.799,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 51.781,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 52.766,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 53.745,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 54.719,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 55.69,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 56.664,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 57.694,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 58.662,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 59.637,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 60.603,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 61.573,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 62.548,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 63.511,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 64.478,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 65.449,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 66.422,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 67.389,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 68.35,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 69.319,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 70.4,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 71.399,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 72.369,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 73.334,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 74.306,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 75.274,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 76.241,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 77.212,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 78.175,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 79.158,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 80.123,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 81.087,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 82.056,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 83.032,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 83.994,
+          "admitted": 1200,
+          "completed": 88,
+          "failed": 0,
+          "pending": 1112
+        },
+        {
+          "seconds": 85.022,
+          "admitted": 1200,
+          "completed": 307,
+          "failed": 0,
+          "pending": 893
+        },
+        {
+          "seconds": 86.121,
+          "admitted": 1200,
+          "completed": 437,
+          "failed": 0,
+          "pending": 763
+        },
+        {
+          "seconds": 87.192,
+          "admitted": 1200,
+          "completed": 633,
+          "failed": 0,
+          "pending": 567
+        },
+        {
+          "seconds": 88.194,
+          "admitted": 1200,
+          "completed": 864,
+          "failed": 0,
+          "pending": 336
+        },
+        {
+          "seconds": 89.192,
+          "admitted": 1200,
+          "completed": 1067,
+          "failed": 0,
+          "pending": 133
+        }
+      ],
+      "invariant": {
+        "ok": true,
+        "admitted": 1200,
+        "completed": 1200,
+        "failed": 0,
+        "pending": 0,
+        "journals": 1200,
+        "receipts": 1200,
+        "missing": 0,
+        "malformed": 0,
+        "extraJournals": 0,
+        "badBalances": 0,
+        "reconciliation": {
+          "accounts_checked": 9,
+          "mismatched_balances": 0,
+          "invalid_journals": 0,
+          "discrepancies": 0,
+          "customer_minor": "8000000",
+          "cash_minor": "8000000"
+        }
+      }
+    },
+    {
+      "name": "network",
+      "planned": 1200,
+      "contention": "one debit account",
+      "statuses": {
+        "202": 1200,
+        "500": 5,
+        "503": 107
+      },
+      "failedRequests": 0,
+      "totalSeconds": 51.592,
+      "recoveryAndDrainSeconds": 31.529,
+      "peakPending": 1200,
+      "faults": [
+        {
+          "name": "PostgreSQL disconnect",
+          "atSeconds": 1.332,
+          "restoredSeconds": 7.855,
+          "pendingAtStart": 69,
+          "detail": {
+            "refusedConnections": 40
+          },
+          "accounting": {
+            "mismatches": 0,
+            "negative_balance_count": 0,
+            "customer": "16000000",
+            "cash": "16000000"
+          }
+        },
+        {
+          "name": "Kafka transport delay",
+          "atSeconds": 7.99,
+          "restoredSeconds": 12.494,
+          "pendingAtStart": 73,
+          "detail": {
+            "oneWayMs": 180,
+            "delayedChunks": 111
+          },
+          "accounting": {
+            "mismatches": 0,
+            "negative_balance_count": 0,
+            "customer": "16000000",
+            "cash": "16000000"
+          }
+        },
+        {
+          "name": "Kafka disconnect",
+          "atSeconds": 12.848,
+          "restoredSeconds": 19.892,
+          "pendingAtStart": 136,
+          "detail": {
+            "refusedConnections": 100
+          },
+          "accounting": {
+            "mismatches": 0,
+            "negative_balance_count": 0,
+            "customer": "16000000",
+            "cash": "16000000"
+          }
+        }
+      ],
+      "timeline": [
+        {
+          "seconds": 0,
+          "admitted": 0,
+          "completed": 0,
+          "failed": 0,
+          "pending": 0
+        },
+        {
+          "seconds": 1.043,
+          "admitted": 56,
+          "completed": 0,
+          "failed": 0,
+          "pending": 56
+        },
+        {
+          "seconds": 1.097,
+          "admitted": 69,
+          "completed": 0,
+          "failed": 0,
+          "pending": 69
+        },
+        {
+          "seconds": 2.106,
+          "admitted": 73,
+          "completed": 0,
+          "failed": 0,
+          "pending": 73
+        },
+        {
+          "seconds": 3.109,
+          "admitted": 73,
+          "completed": 0,
+          "failed": 0,
+          "pending": 73
+        },
+        {
+          "seconds": 4.09,
+          "admitted": 73,
+          "completed": 0,
+          "failed": 0,
+          "pending": 73
+        },
+        {
+          "seconds": 5.081,
+          "admitted": 73,
+          "completed": 0,
+          "failed": 0,
+          "pending": 73
+        },
+        {
+          "seconds": 6.082,
+          "admitted": 73,
+          "completed": 0,
+          "failed": 0,
+          "pending": 73
+        },
+        {
+          "seconds": 7.05,
+          "admitted": 73,
+          "completed": 0,
+          "failed": 0,
+          "pending": 73
+        },
+        {
+          "seconds": 7.923,
+          "admitted": 73,
+          "completed": 0,
+          "failed": 0,
+          "pending": 73
+        },
+        {
+          "seconds": 8.027,
+          "admitted": 73,
+          "completed": 0,
+          "failed": 0,
+          "pending": 73
+        },
+        {
+          "seconds": 9.014,
+          "admitted": 73,
+          "completed": 0,
+          "failed": 0,
+          "pending": 73
+        },
+        {
+          "seconds": 10.001,
+          "admitted": 73,
+          "completed": 0,
+          "failed": 0,
+          "pending": 73
+        },
+        {
+          "seconds": 10.99,
+          "admitted": 73,
+          "completed": 0,
+          "failed": 0,
+          "pending": 73
+        },
+        {
+          "seconds": 11.99,
+          "admitted": 82,
+          "completed": 0,
+          "failed": 0,
+          "pending": 82
+        },
+        {
+          "seconds": 12.683,
+          "admitted": 136,
+          "completed": 0,
+          "failed": 0,
+          "pending": 136
+        },
+        {
+          "seconds": 13.058,
+          "admitted": 161,
+          "completed": 0,
+          "failed": 0,
+          "pending": 161
+        },
+        {
+          "seconds": 14.317,
+          "admitted": 229,
+          "completed": 0,
+          "failed": 0,
+          "pending": 229
+        },
+        {
+          "seconds": 15.557,
+          "admitted": 306,
+          "completed": 0,
+          "failed": 0,
+          "pending": 306
+        },
+        {
+          "seconds": 16.708,
+          "admitted": 398,
+          "completed": 0,
+          "failed": 0,
+          "pending": 398
+        },
+        {
+          "seconds": 17.937,
+          "admitted": 465,
+          "completed": 0,
+          "failed": 0,
+          "pending": 465
+        },
+        {
+          "seconds": 18.999,
+          "admitted": 610,
+          "completed": 0,
+          "failed": 0,
+          "pending": 610
+        },
+        {
+          "seconds": 20.192,
+          "admitted": 743,
+          "completed": 0,
+          "failed": 0,
+          "pending": 743
+        },
+        {
+          "seconds": 21.26,
+          "admitted": 827,
+          "completed": 0,
+          "failed": 0,
+          "pending": 827
+        },
+        {
+          "seconds": 22.36,
+          "admitted": 932,
+          "completed": 0,
+          "failed": 0,
+          "pending": 932
+        },
+        {
+          "seconds": 23.398,
+          "admitted": 1052,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1052
+        },
+        {
+          "seconds": 24.417,
+          "admitted": 1187,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1187
+        },
+        {
+          "seconds": 25.418,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 26.424,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 27.441,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 28.532,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 29.56,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 30.71,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 31.726,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 32.739,
+          "admitted": 1200,
+          "completed": 0,
+          "failed": 0,
+          "pending": 1200
+        },
+        {
+          "seconds": 33.745,
+          "admitted": 1200,
+          "completed": 11,
+          "failed": 0,
+          "pending": 1189
+        },
+        {
+          "seconds": 34.765,
+          "admitted": 1200,
+          "completed": 52,
+          "failed": 0,
+          "pending": 1148
+        },
+        {
+          "seconds": 35.84,
+          "admitted": 1200,
+          "completed": 93,
+          "failed": 0,
+          "pending": 1107
+        },
+        {
+          "seconds": 36.854,
+          "admitted": 1200,
+          "completed": 121,
+          "failed": 0,
+          "pending": 1079
+        },
+        {
+          "seconds": 37.869,
+          "admitted": 1200,
+          "completed": 168,
+          "failed": 0,
+          "pending": 1032
+        },
+        {
+          "seconds": 38.87,
+          "admitted": 1200,
+          "completed": 251,
+          "failed": 0,
+          "pending": 949
+        },
+        {
+          "seconds": 39.931,
+          "admitted": 1200,
+          "completed": 257,
+          "failed": 0,
+          "pending": 943
+        },
+        {
+          "seconds": 40.944,
+          "admitted": 1200,
+          "completed": 289,
+          "failed": 0,
+          "pending": 911
+        },
+        {
+          "seconds": 42.016,
+          "admitted": 1200,
+          "completed": 462,
+          "failed": 0,
+          "pending": 738
+        },
+        {
+          "seconds": 43.024,
+          "admitted": 1200,
+          "completed": 500,
+          "failed": 0,
+          "pending": 700
+        },
+        {
+          "seconds": 44.035,
+          "admitted": 1200,
+          "completed": 507,
+          "failed": 0,
+          "pending": 693
+        },
+        {
+          "seconds": 45.049,
+          "admitted": 1200,
+          "completed": 508,
+          "failed": 0,
+          "pending": 692
+        },
+        {
+          "seconds": 46.056,
+          "admitted": 1200,
+          "completed": 715,
+          "failed": 0,
+          "pending": 485
+        },
+        {
+          "seconds": 47.062,
+          "admitted": 1200,
+          "completed": 928,
+          "failed": 0,
+          "pending": 272
+        },
+        {
+          "seconds": 48.119,
+          "admitted": 1200,
+          "completed": 1136,
+          "failed": 0,
+          "pending": 64
+        },
+        {
+          "seconds": 49.188,
+          "admitted": 1200,
+          "completed": 1177,
+          "failed": 0,
+          "pending": 23
+        }
+      ],
+      "invariant": {
+        "ok": true,
+        "admitted": 1200,
+        "completed": 1200,
+        "failed": 0,
+        "pending": 0,
+        "journals": 1200,
+        "receipts": 1200,
+        "missing": 0,
+        "malformed": 0,
+        "extraJournals": 0,
+        "badBalances": 0,
+        "reconciliation": {
+          "accounts_checked": 17,
+          "mismatched_balances": 0,
+          "invalid_journals": 0,
+          "discrepancies": 0,
+          "customer_minor": "16000000",
+          "cash_minor": "16000000"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+LedgerCore architecture audit verification
+2026-12-09, America/Chicago
+Java 21.0.13.1, PostgreSQL 17.7, Kafka 3.9.2, Vite 7.3.8
+
+Baseline reproduction on a throwaway schema
+  Unmodified ledger V2 migration
+  First posting result: INSUFFICIENT_FUNDS
+  Separate funding result: POSTED
+  Retry with original posting ID: POSTED
+  Destination balance: 50 USD minor units
+
+Native PostgreSQL and Kafka verification run
+  mvn -B -ntp -Dit.test=LedgerIT,PipelineIT verify
+  RulesTest: 7 passed
+  LedgerIT: 12 passed
+  PipelineIT: 1 passed, 84.20 seconds
+  Build succeeded
+  Pipeline recovered automatically after a real ledger account lock
+  was held past the old 30-second error handling cutoff. It detected
+  an unrelated reply, unsigned envelope, conflicting duplicate and
+  invalid message. Final balance reconciliation reported no discrepancies.
+
+Final ledger-only verification after adding a privileged-damage reconciliation test
+  mvn -B -ntp -Dit.test=LedgerIT verify
+  RulesTest: 7 passed, repeated
+  LedgerIT: 13 passed
+  Build succeeded
+  Total distinct Java tests passed across these runs: 21
+
+Other checks
+  python scripts/test_local.py: 2 passed
+  python scripts/check_source.py: passed
+  React/TypeScript production build: passed
+  Docker Compose default and demo configuration validation: passed
+  All five pre-existing Flyway migration files matched the original archive byte-for-byte
+
+Execution limits
+  Native database and broker addresses were passed through LC_TEST_JDBC
+  and LC_TEST_KAFKA. Use dedicated disposable infrastructure.
+  The Docker Engine pipe was unavailable. Container startup and RedisIT
+  were outside these native runs. CI retains the Redis Testcontainers test.

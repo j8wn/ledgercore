@@ -1,0 +1,10 @@
+global:
+  scrape_interval: 10s
+rule_files: [/etc/prometheus/alerts.yml]
+scrape_configs:
+  - job_name: ledgercore
+    metrics_path: /actuator/prometheus
+    authorization:
+      credentials_file: /etc/prometheus/token
+    static_configs:
+      - targets: ['gateway:8080','transaction:8080','ledger:8080','fraud:8080','audit:8080','monitoring:8080']

@@ -1,0 +1,194 @@
+name: ledgercore
+
+x-service: &service
+  image: ledgercore/backend:local
+  build: .
+  restart: unless-stopped
+  stop_grace_period: 25s
+
+x-app-env: &app-env
+  JWT_SECRET: ${JWT_SECRET:?run scripts/local.py init}
+  KAFKA_BOOTSTRAP: kafka:9092
+  KAFKA_PARTITIONS: ${KAFKA_PARTITIONS:-6}
+  CONSUMER_THREADS: ${CONSUMER_THREADS:-2}
+  DB_POOL: ${DB_POOL:-12}
+  OUTBOX_INTERVAL_MS: ${OUTBOX_INTERVAL_MS:-75}
+  REDIS_HOST: redis
+  OTLP_ENDPOINT: http://otel:4318/v1/traces
+  TRACE_SAMPLE: ${TRACE_SAMPLE:-0}
+
+x-worker-env: &worker-env
+  <<: *app-env
+  LC_EVENT_SECRET: ${LC_EVENT_SECRET:?run scripts/local.py init}
+  MANAGEMENT_ENDPOINT_HEALTH_GROUP_READINESS_INCLUDE: readinessState,db
+
+x-worker-deps: &worker-deps
+  postgres:
+    condition: service_healthy
+  kafka:
+    condition: service_healthy
+  transaction:
+    condition: service_started
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run scripts/local.py init}
+      DB_LEDGER_PASSWORD: ${DB_LEDGER_PASSWORD:?run scripts/local.py init}
+      DB_LEDGER_RUNTIME_PASSWORD: ${DB_LEDGER_RUNTIME_PASSWORD:?run scripts/local.py init}
+      DB_TRANSACTION_PASSWORD: ${DB_TRANSACTION_PASSWORD:?run scripts/local.py init}
+      DB_FRAUD_PASSWORD: ${DB_FRAUD_PASSWORD:?run scripts/local.py init}
+      DB_AUDIT_PASSWORD: ${DB_AUDIT_PASSWORD:?run scripts/local.py init}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./infrastructure/postgres/init.sh:/docker-entrypoint-initdb.d/01-ledgercore.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -h 127.0.0.1 -U postgres"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  kafka:
+    image: apache/kafka:3.9.2
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD","/opt/kafka/bin/kafka-topics.sh","--bootstrap-server","kafka:9092","--list"]
+      interval: 5s
+      timeout: 5s
+      retries: 25
+
+  redis:
+    image: redis:7.4-alpine
+    healthcheck:
+      test: ["CMD","redis-cli","ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+  gateway:
+    <<: *service
+    ports: ["127.0.0.1:8080:8080"]
+    environment:
+      <<: *app-env
+      LC_ROLE: gateway
+      RATE_LIMIT: ${RATE_LIMIT:-6000}
+      SPRING_AUTOCONFIGURE_EXCLUDE: org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration
+
+  transaction:
+    <<: *service
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    environment:
+      <<: *worker-env
+      LC_ROLE: transaction
+      LC_LISTEN: lc.created.v1,lc.decision.v1,lc.result.v1
+      DB_URL: jdbc:postgresql://postgres:5432/transaction
+      DB_USER: transaction
+      POSTGRES_PASSWORD: ${DB_TRANSACTION_PASSWORD}
+
+  ledger:
+    <<: *service
+    depends_on: *worker-deps
+    environment:
+      <<: *worker-env
+      LC_ROLE: ledger
+      LC_LISTEN: lc.approved.v1,lc.reverse.v1
+      DB_URL: jdbc:postgresql://postgres:5432/ledger
+      DB_USER: ledger_runtime
+      POSTGRES_PASSWORD: ${DB_LEDGER_RUNTIME_PASSWORD}
+      SPRING_FLYWAY_URL: jdbc:postgresql://postgres:5432/ledger
+      SPRING_FLYWAY_USER: ledger
+      SPRING_FLYWAY_PASSWORD: ${DB_LEDGER_PASSWORD}
+
+  fraud:
+    <<: *service
+    depends_on: *worker-deps
+    environment:
+      <<: *worker-env
+      LC_ROLE: fraud
+      LC_LISTEN: lc.evaluate.v1
+      DB_URL: jdbc:postgresql://postgres:5432/fraud
+      DB_USER: fraud
+      POSTGRES_PASSWORD: ${DB_FRAUD_PASSWORD}
+
+  audit:
+    <<: *service
+    depends_on: *worker-deps
+    environment:
+      <<: *worker-env
+      LC_ROLE: audit
+      LC_LISTEN: lc.lifecycle.v1
+      DB_URL: jdbc:postgresql://postgres:5432/audit
+      DB_USER: audit
+      POSTGRES_PASSWORD: ${DB_AUDIT_PASSWORD}
+
+  monitoring:
+    <<: *service
+    depends_on: *worker-deps
+    environment:
+      <<: *app-env
+      LC_ROLE: monitoring
+      SPRING_AUTOCONFIGURE_EXCLUDE: org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration
+
+  otel:
+    profiles: [demo]
+    image: otel/opentelemetry-collector:0.123.0
+    volumes:
+      - ./infrastructure/opentelemetry/config.yml:/etc/otelcol/config.yaml:ro
+
+  prometheus:
+    profiles: [demo]
+    image: prom/prometheus:v3.5.0
+    ports: ["127.0.0.1:9090:9090"]
+    volumes:
+      - ./infrastructure/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./infrastructure/prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - ./infrastructure/prometheus/token:/etc/prometheus/token:ro
+
+  grafana:
+    profiles: [demo]
+    image: grafana/grafana:12.2.0
+    ports: ["127.0.0.1:3000:3000"]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?run scripts/local.py init}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./infrastructure/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infrastructure/grafana/dashboards:/var/lib/ledgercore/dashboards:ro
+    depends_on: [prometheus]
+
+  frontend:
+    profiles: [demo]
+    build: frontend
+    ports: ["127.0.0.1:4173:8080"]
+    depends_on: [gateway]
+
+  k6:
+    profiles: [tools]
+    image: grafana/k6:1.3.0
+    volumes:
+      - ./load-tests:/scripts:ro
+
+volumes:
+  postgres-data:
+  kafka-data:

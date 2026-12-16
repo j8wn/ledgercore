@@ -1,0 +1,72 @@
+server:
+  shutdown: graceful
+spring:
+  application.name: ledgercore-${lc.role}
+  lifecycle.timeout-per-shutdown-phase: 15s
+  jackson:
+    parser.strict-duplicate-detection: true
+    deserialization:
+      accept-float-as-int: false
+      fail-on-unknown-properties: true
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/ledgercore}
+    username: ${DB_USER:ledgercore}
+    password: ${POSTGRES_PASSWORD:}
+    hikari:
+      connection-timeout: 3000
+      maximum-pool-size: ${DB_POOL:12}
+      transaction-isolation: TRANSACTION_READ_COMMITTED
+      connection-init-sql: SET lock_timeout = '5s'
+  flyway:
+    locations: classpath:db/common,classpath:db/${lc.role}
+  data.redis:
+    host: ${REDIS_HOST:localhost}
+    timeout: 300ms
+    connect-timeout: 300ms
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092}
+    producer:
+      acks: all
+      properties:
+        enable.idempotence: true
+        delivery.timeout.ms: 8000
+        request.timeout.ms: 4000
+        max.block.ms: 4000
+    consumer:
+      group-id: ledgercore-${lc.role}
+      enable-auto-commit: false
+      auto-offset-reset: earliest
+      max-poll-records: 100
+    listener:
+      ack-mode: record
+      concurrency: ${CONSUMER_THREADS:2}
+      observation-enabled: true
+    template:
+      observation-enabled: true
+management:
+  endpoints.web.exposure.include: health,prometheus
+  endpoint.health:
+    probes.enabled: true
+    show-details: when-authorized
+    group.readiness.include: readinessState
+  metrics.distribution.percentiles-histogram:
+    http.server.requests: true
+    ledgercore.completion: true
+    ledgercore.fraud.duration: true
+    ledgercore.ledger.posting_sql: true
+  tracing.sampling.probability: ${TRACE_SAMPLE:0.05}
+  otlp.tracing.endpoint: ${OTLP_ENDPOINT:http://localhost:4318/v1/traces}
+lc:
+  event-secret: ${LC_EVENT_SECRET:}
+  role: ${LC_ROLE:gateway}
+  listen: ${LC_LISTEN:lc.lifecycle.v1}
+  partitions: ${KAFKA_PARTITIONS:6}
+  outbox-interval-ms: ${OUTBOX_INTERVAL_MS:75}
+  jwt-secret: ${JWT_SECRET}
+  rate-limit: ${RATE_LIMIT:6000}
+  transaction-url: ${TRANSACTION_URL:http://transaction:8080}
+  ledger-url: ${LEDGER_URL:http://ledger:8080}
+  fraud-url: ${FRAUD_URL:http://fraud:8080}
+  audit-url: ${AUDIT_URL:http://audit:8080}
+  monitoring-url: ${MONITORING_URL:http://monitoring:8080}
+  prometheus-url: ${PROMETHEUS_URL:http://prometheus:9090}
