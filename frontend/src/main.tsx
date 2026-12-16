@@ -128,6 +128,45 @@ function OperationsOverview({ overview, pending, performance }: {
   </div>;
 }
 
+function formatUsdMinor(value?: Cell) {
+  const integer = String(value ?? "");
+  if (!/^-?\d+$/.test(integer) || (typeof value === "number" && !Number.isSafeInteger(value))) return "—";
+  const cents = BigInt(integer);
+  const absolute = cents < 0n ? -cents : cents;
+  return (cents < 0n ? "−$" : "$") + (absolute / 100n).toLocaleString("en-US")
+    + "." + String(absolute % 100n).padStart(2, "0");
+}
+
+function ReconciliationReport({ report }: { report: Row }) {
+  const counts = [
+    { label: "Accounts checked", value: report.accounts_checked },
+    { label: "Mismatched balances", value: report.mismatched_balances },
+    { label: "Invalid journals", value: report.invalid_journals },
+  ];
+  const balances = [
+    { label: "Customer liabilities", value: report.customer_minor },
+    { label: "Cash ledger", value: report.cash_minor },
+  ];
+
+  return <section className="reconciliation-sheet" aria-labelledby="reconstruction-heading">
+    <div className="sheet-heading">
+      <h2 id="reconstruction-heading">Balance reconstruction</h2>
+      {typeof report.observedAt === "string" && <small>Observed <time dateTime={report.observedAt}>
+        {localTime(report.observedAt)}
+      </time></small>}
+    </div>
+    <dl className="reconciliation-counts">
+      <div className={report.discrepancies === 0 ? "result balanced" : "result"}>
+        <dt>Discrepancies</dt><dd>{report.discrepancies ?? "—"}</dd>
+      </div>
+      {counts.map(({ label, value }) => <div key={label}><dt>{label}</dt><dd>{value ?? "—"}</dd></div>)}
+    </dl>
+    <dl className="reconciliation-balances">
+      {balances.map(({ label, value }) => <div key={label}><dt>{label}</dt><dd>{formatUsdMinor(value)}</dd></div>)}
+    </dl>
+  </section>;
+}
+
 function App() {
   const [token, setToken] = useState("");
   const [input, setInput] = useState("");
@@ -322,12 +361,7 @@ function App() {
               return row[key] ?? "—";
             }} />}
         </section>}
-        {tab === "Reconciliation" && <section className="panel"><div className="section-head"><h2>Balance reconstruction</h2>
-          {report && <Badge value={report.discrepancies === 0 ? "UP" : "FAILED"} />}</div>
-          {report && <Table columns={[["accounts_checked","Accounts checked"],["discrepancies","Discrepancies"],
-            ["customer_minor","Customer funds (cents)"],["cash_minor","Cash (cents)"],["observedAt","Observed"]]}
-            rows={[report]} render={(key,row) => key === "observedAt" ? localTime(row[key]) : row[key]} />}
-        </section>}
+        {tab === "Reconciliation" && report && <ReconciliationReport report={report} />}
         {["Transactions","Ledger","Fraud"].includes(tab) && settled && <footer className="tools">
           <button disabled={offset === 0 || busy} onClick={() => setOffset(Math.max(0,offset-25))}>Previous</button>
           <button disabled={(tab === "Ledger" ? new Set(rows.map(row => row.id)).size : rows.length) < 25 || busy}
